@@ -1,4 +1,3 @@
-const EMJ = require("../config/emojis");
 const { buildCategoryPanel } = require("./categoryPanel");
 
 // Fonte única: alimenta a lista do painel e a busca do menu (utils/menuSearch.js)
@@ -38,7 +37,7 @@ const OPCOES = [
 function buildModeracaoPanel(page = 0) {
   return buildCategoryPanel({
     group: "moderacao",
-    title: `### ${EMJ.str('shield')} Moderação`,
+    title: "### <:Shield:1576685952070451551> Moderação",
     description: "Configurações de moderação e atendimento do servidor.",
     options: OPCOES,
     page,

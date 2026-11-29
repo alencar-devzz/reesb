@@ -1,4 +1,3 @@
-const EMJ = require("../config/emojis");
 const {
   ContainerBuilder,
   TextDisplayBuilder,
@@ -10,7 +9,7 @@ const {
 } = require("discord.js");
 const { PANEL_IMAGE } = require("../utils/ticketConfig");
 
-const PONTO = `${EMJ.str('period')}`;
+const PONTO = "<:b29_periodwhite:1576685945582002276>";
 
 // Painel enviado pelo comando booster: imagem + 1 botão
 function buildBoosterPanel() {

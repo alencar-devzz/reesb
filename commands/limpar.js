@@ -1,5 +1,5 @@
 const { MessageFlags, PermissionFlagsBits } = require("discord.js");
-const { ALL_STAFF_ROLE_IDS, isStaffMember } = require("../utils/staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("../utils/staffRoles");
 const { getPrefix } = require("../utils/getPrefix");
 const { buildLimpandoPanel, buildLimpoPanel } = require("../ui/limparPanel");
 const { activeCategory, deliver } = require("../utils/logs/send");
@@ -68,7 +68,7 @@ module.exports = {
   aliases: ["clear"],
   async execute(message, args) {
     // Apenas os cargos da equipe podem usar o comando
-    if (!isStaffMember(message.member)) {
+    if (!message.member.roles.cache.hasAny(...ALL_STAFF_ROLE_IDS)) {
       return aviso(message, "Você não tem permissão para usar esse comando.");
     }
 

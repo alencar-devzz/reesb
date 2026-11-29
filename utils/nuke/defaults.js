@@ -1,16 +1,15 @@
-const EMJ = require("../../config/emojis");
 // Padrões do comando nnuke (n!menu > Moderação > Comando nnuke).
 
 const DEFAULT_EMBED_COLOR = "#5865F2";
 
 const CONTAINER_TEXT =
-  `## ${EMJ.str('hashtag')} Canal nukado\neste canal foi recriado por {executor}\n-# recriado em {horario}`;
+  "## <:hashtag:1576686055740932290> Canal nukado\neste canal foi recriado por {executor}\n-# recriado em {horario}";
 
 const DEFAULTS = {
   mode: "container",
   containerText: CONTAINER_TEXT,
   text: CONTAINER_TEXT,
-  embedTitle: `${EMJ.str('hashtag')} Canal nukado`,
+  embedTitle: "<:hashtag:1576686055740932290> Canal nukado",
   embedDescription: "este canal foi recriado por {executor}\n-# recriado em {horario}",
   embedFooter: "",
   color: "",

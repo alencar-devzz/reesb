@@ -1,4 +1,3 @@
-const EMJ = require("../config/emojis");
 const {
   StringSelectMenuBuilder,
   ChannelSelectMenuBuilder,
@@ -121,7 +120,7 @@ function buildOverview({ guild, draft, report }) {
   // Botão só com o emoji (pincel), ao lado direito do texto
   const editBlocks = new ButtonBuilder()
     .setCustomId("msg:go:blocks")
-    .setEmoji(EMJ.obj("brush"))
+    .setEmoji({ id: "1576685999700967456", name: "brush" })
     .setStyle(ButtonStyle.Secondary);
 
   const montagem = box()

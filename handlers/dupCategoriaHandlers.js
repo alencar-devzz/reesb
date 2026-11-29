@@ -1,5 +1,5 @@
 const { MessageFlags } = require("discord.js");
-const { ALL_STAFF_ROLE_IDS, isStaffMember } = require("../utils/staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("../utils/staffRoles");
 const { getSession, deleteSession, resetSession, ALL_TYPES, ALL_ITEMS } = require("../utils/catClone/session");
 const { reviewInfo, runClone, undoClone, categoryChildren } = require("../utils/catClone/clone");
 const ui = require("../ui/dupCategoria");
@@ -7,7 +7,7 @@ const ui = require("../ui/dupCategoria");
 const NO_MENTIONS = { parse: [] };
 const EXPIRED = "Este painel expirou. Use `/duplicar-categoria` de novo.";
 
-const isStaff = (member) => Boolean(isStaffMember(member));
+const isStaff = (member) => Boolean(member?.roles?.cache?.hasAny(...ALL_STAFF_ROLE_IDS));
 
 // Descobre a sessão do componente. Só quem abriu o painel (e ainda é da equipe) pode mexer nele.
 async function loadSession(interaction) {

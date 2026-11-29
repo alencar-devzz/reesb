@@ -1,4 +1,3 @@
-const EMJ = require("../config/emojis");
 const {
   ContainerBuilder,
   TextDisplayBuilder,
@@ -94,7 +93,7 @@ function buildAntiRaidHome(guild, cfg) {
     )
   );
 
-  return [head, nucleo, modulos, row(btn("ar:open", "Abrir configurações", ButtonStyle.Primary), new ButtonBuilder().setCustomId("ar:home:refresh").setStyle(ButtonStyle.Secondary).setEmoji(EMJ.obj("update")))];
+  return [head, nucleo, modulos, row(btn("ar:open", "Abrir configurações", ButtonStyle.Primary), new ButtonBuilder().setCustomId("ar:home:refresh").setStyle(ButtonStyle.Secondary).setEmoji({ name: "update", id: "1576686041258000476", animated: true }))];
 }
 
 // ---------- Menu geral (módulos agrupados) ----------

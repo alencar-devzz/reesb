@@ -1,5 +1,5 @@
 const { MessageFlags, SlashCommandBuilder, InteractionContextType } = require("discord.js");
-const { ALL_STAFF_ROLE_IDS, isStaffMember } = require("../utils/staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("../utils/staffRoles");
 const { listSorteios } = require("../utils/sorteio/store");
 const { listView, noticeView } = require("../ui/sorteio");
 
@@ -16,7 +16,7 @@ module.exports = {
     .setContexts(InteractionContextType.Guild),
 
   async executeSlash(interaction) {
-    if (!isStaffMember(interaction.member)) {
+    if (!interaction.member?.roles?.cache?.hasAny(...ALL_STAFF_ROLE_IDS)) {
       return interaction.reply({
         components: noticeView("Sem permissão", "Só a equipe pode usar este comando.", 0xed4245),
         flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,

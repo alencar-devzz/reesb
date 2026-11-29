@@ -19,7 +19,7 @@ const GLASS_PRESETS = {
 // Ícone da pílula. Padrão: emoji do próprio bot (baixado do CDN do Discord e guardado em memória).
 // Para trocar o padrão, mude o ID abaixo; o painel também aceita outro emoji ou link de imagem.
 // Se não carregar, desenha o logo à mão.
-const SPOTIFY_EMOJI_ID = process.env.SPOTIFY_EMOJI_ID || null; // sem ID: o card desenha o logo à mão
+const SPOTIFY_EMOJI_ID = "1576686239384346847";
 const emojiUrl = (id) => `https://cdn.discordapp.com/emojis/${id}.png?size=128&quality=lossless`;
 const iconCache = new Map(); // url -> Promise<Image|null>
 const loadIcon = (url) => {
@@ -230,7 +230,7 @@ function spotifyLogo(ctx, cx, cy, r) {
 function resolveIconUrl(o = {}) {
   if (o.pillIcon === "-") return null;
   if (o.pillIcon) return /^\d+$/.test(o.pillIcon) ? emojiUrl(o.pillIcon) : o.pillIcon;
-  return SPOTIFY_EMOJI_ID ? emojiUrl(SPOTIFY_EMOJI_ID) : null;
+  return emojiUrl(SPOTIFY_EMOJI_ID);
 }
 
 // Medidas da pílula (ícone + texto; a largura acompanha o texto)

@@ -3,7 +3,7 @@ const {
   MessageFlags,
   PermissionFlagsBits,
 } = require("discord.js");
-const { ALL_STAFF_ROLE_IDS, isStaffMember } = require("../utils/staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("../utils/staffRoles");
 const { LOG_CATEGORIES } = require("../utils/logs/categories");
 const {
   getCategory,
@@ -23,7 +23,7 @@ async function guard(interaction) {
   const member = interaction.member;
   const allowed =
     member?.permissions?.has(PermissionFlagsBits.Administrator) ||
-    isStaffMember(member);
+    member?.roles?.cache?.hasAny(...ALL_STAFF_ROLE_IDS);
   if (allowed) return true;
 
   await interaction.reply({

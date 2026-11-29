@@ -1,4 +1,3 @@
-const EMJ = require("../config/emojis");
 const {
   ContainerBuilder,
   TextDisplayBuilder,
@@ -11,9 +10,9 @@ const {
   StringSelectMenuBuilder,
 } = require("discord.js");
 
-const HAMMER = `${EMJ.str('hammer')}`;
-const MEMBER = `${EMJ.str('member')}`;
-const HASHTAG = `${EMJ.str('hashtag')}`;
+const HAMMER = "<:hammer:1576686047008526498>";
+const MEMBER = "<:member:1576685957745352939>";
+const HASHTAG = "<:hashtag:1576686055740932290>";
 
 const PER_PAGE = 25; // limite de opções de um menu
 const BAR_WIDTH = 20;

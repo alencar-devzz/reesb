@@ -2,17 +2,21 @@
 // Tudo aqui pode ser alterado depois pelo menu: Moderação → Gerenciamento de cargos.
 // Estes valores só valem enquanto o servidor não editou a regra / o texto correspondente.
 
-const { staff } = require("../config/index");
+const CEO = "1542321888355684456"; // gerencia TODOS os cargos
+const R453 = "1542321888355684453";
+const R211 = "1542321888309809211";
+const R454 = "1542321888355684454";
+const R212 = "1542321888309809212";
+const R210 = "1542321888309809210"; // @mod
 
-// Regras padrão, montadas a partir dos cargos do config.json:
-//   dono (ceo)    -> gerencia TODOS os cargos
-//   admins        -> gerenciam tudo, menos o cargo do dono
-//   mods          -> gerenciam tudo, menos dono e admins
-const CEO = staff.ceo;
+// Cada regra: o cargo "managerId" pode gerenciar TODOS os cargos, menos os de "blocked".
 const DEFAULT_RULES = [
-  ...(CEO ? [{ managerId: CEO, blocked: [] }] : []),
-  ...staff.admins.map((id) => ({ managerId: id, blocked: [CEO].filter(Boolean) })),
-  ...staff.mods.map((id) => ({ managerId: id, blocked: [CEO, ...staff.admins].filter(Boolean) })),
+  { managerId: CEO, blocked: [] },
+  { managerId: R453, blocked: [CEO] },
+  { managerId: R211, blocked: [CEO] },
+  { managerId: R454, blocked: [CEO] },
+  { managerId: R212, blocked: [CEO, R211, R453, R454] },
+  { managerId: R210, blocked: [CEO, R211, R453, R454] },
 ];
 
 // Variáveis aceitas nos textos: {executor} {target} {role} {server}

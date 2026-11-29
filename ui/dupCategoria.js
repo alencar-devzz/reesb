@@ -1,4 +1,3 @@
-const EMJ = require("../config/emojis");
 const {
   ContainerBuilder,
   TextDisplayBuilder,
@@ -23,7 +22,7 @@ const {
   describeCategory,
 } = require("../utils/catClone/clone");
 
-const CHECK = `${EMJ.str('check')}`;
+const CHECK = "<:check:1576686061860429884>";
 
 const CH_PAGE_SIZE = 25;
 const MAX_ACCESS_ROLES = 10;

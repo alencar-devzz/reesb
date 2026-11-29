@@ -1,4 +1,3 @@
-const EMJ = require("../config/emojis");
 const { buildCategoryPanel } = require("./categoryPanel");
 
 // Fonte única: alimenta a lista do painel e a busca do menu (utils/menuSearch.js)
@@ -36,7 +35,7 @@ const OPCOES = [
 function buildComunidadePanel(page = 0) {
   return buildCategoryPanel({
     group: "comunidade",
-    title: `### ${EMJ.str('member2')} Comunidade e interação`,
+    title: "### <:member2:1576685968679764251> Comunidade e interação",
     description: "Configurações da comunidade e interações.",
     options: OPCOES,
     page,

@@ -1,5 +1,5 @@
 const { MessageFlags } = require("discord.js");
-const { ALL_STAFF_ROLE_IDS, isStaffMember } = require("../utils/staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("../utils/staffRoles");
 const keeper = require("../utils/callKeeper");
 const {
   IDS,
@@ -12,7 +12,7 @@ const {
 const V2 = MessageFlags.IsComponentsV2;
 const EPHEMERAL = MessageFlags.Ephemeral;
 
-const isStaff = (interaction) => Boolean(isStaffMember(interaction.member));
+const isStaff = (interaction) => Boolean(interaction.member?.roles?.cache?.hasAny(...ALL_STAFF_ROLE_IDS));
 
 // Aviso em efêmera
 const notice = (text) => ({ components: buildBotcallNotice(text), flags: V2 | EPHEMERAL });

@@ -1,13 +1,12 @@
-const EMJ = require("../../config/emojis");
 // Emojis padrão dos botões do sistema de posts.
 // Para mostrar o ícone do Instagram ao lado da menção no topo do post,
 // preencha "instagram" com { name: "nome_do_emoji", id: "ID_DO_EMOJI" }.
 // (O emoji de cada botão também pode ser trocado pelo painel: Posts e Instagram → Botões do post.)
 const EMOJIS = {
-  like: EMJ.obj("like"),
-  comment: EMJ.obj("comment"),
-  delete: EMJ.obj("delete"),
-  view: EMJ.obj("view"),
+  like: { name: "emoji_5", id: "1576686210561343690" },
+  comment: { name: "emoji_7", id: "1576686216257085643" },
+  delete: { name: "emoji_6", id: "1576686222867300483" },
+  view: { name: "emoji_4", id: "1576686228282155158" },
   instagram: null,
 };
 
@@ -36,7 +35,6 @@ function resolveEmoji(stored, fallback) {
 function emojiMarkup(emoji) {
   if (!emoji) return "";
   if (typeof emoji === "string") return `${emoji} `;
-  if (!emoji.id) return `${emoji.name} `;
   return `<${emoji.animated ? "a" : ""}:${emoji.name}:${emoji.id}> `;
 }
 

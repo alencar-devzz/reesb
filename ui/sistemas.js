@@ -1,4 +1,3 @@
-const EMJ = require("../config/emojis");
 const {
   ContainerBuilder,
   TextDisplayBuilder,
@@ -15,8 +14,8 @@ const { buildSearchButton, SISTEMAS } = require("./mainMenu");
 // no mesmo estilo das demais categorias (categoryPanel.js).
 
 const EMOJI = {
-  home: EMJ.obj("home"),
-  open: EMJ.obj("settings"),
+  home: { name: "home", id: "1576686016629051475" },
+  open: { name: "settings", id: "1576686034345787493" },
 };
 
 const text = (content) => new TextDisplayBuilder().setContent(String(content).slice(0, 3500));

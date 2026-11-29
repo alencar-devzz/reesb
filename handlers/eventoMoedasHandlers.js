@@ -1,5 +1,5 @@
 const { MessageFlags, PermissionFlagsBits } = require("discord.js");
-const { ALL_STAFF_ROLE_IDS, isStaffMember } = require("../utils/staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("../utils/staffRoles");
 const store  = require("../utils/eventoMoedas/store");
 const engine = require("../utils/eventoMoedas/engine");
 const msgStore = require("../utils/msgBuilder/store");
@@ -19,7 +19,7 @@ const ASSET_OWNER = "evento-moedas";
 const isStaff = (i) =>
   Boolean(
     i.member?.permissions.has(PermissionFlagsBits.Administrator) ||
-    isStaffMember(i.member)
+    i.member?.roles?.cache?.hasAny(...ALL_STAFF_ROLE_IDS)
   );
 
 // Atualiza a mensagem do painel (botão/select: update · modal ou resposta já adiada: editReply)

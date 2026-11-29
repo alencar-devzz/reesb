@@ -1,4 +1,3 @@
-const EMJ = require("../config/emojis");
 const {
   ContainerBuilder,
   TextDisplayBuilder,
@@ -10,7 +9,7 @@ const {
 } = require("discord.js");
 
 // Emoji de check (emoji personalizado do servidor)
-const CHECK = `${EMJ.str('check')}`;
+const CHECK = "<:check:1576686061860429884>";
 
 const text = (content) => new TextDisplayBuilder().setContent(String(content || "-").slice(0, 3800));
 const clip = (value, max) => String(value ?? "").slice(0, max);

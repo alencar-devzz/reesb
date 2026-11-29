@@ -4,7 +4,6 @@ const path = require("node:path");
 const { Client, GatewayIntentBits, Partials, Collection } = require("discord.js");
 const mongoose = require("mongoose");
 const { connectDatabase } = require("./database/connect");
-const { syncEmojis } = require("./config/emojiSync");
 const { startKeepAliveServer, stopKeepAliveServer } = require("./keepAlive");
 
 // Um erro solto (ex.: o Mongo falhando num handler sem try/catch) não pode derrubar o processo:
@@ -36,32 +35,28 @@ const client = new Client({
 
 client.commands = new Collection();
 
-function loadModules() {
+// Carrega comandos
+const commandsPath = path.join(__dirname, "commands");
+for (const file of fs.readdirSync(commandsPath).filter((f) => f.endsWith(".js"))) {
+  const command = require(path.join(commandsPath, file));
+  client.commands.set(command.name, command);
+  for (const alias of command.aliases ?? []) {
+    client.commands.set(alias, command);
+  }
+}
 
-  // Carrega comandos
-  const commandsPath = path.join(__dirname, "commands");
-  for (const file of fs.readdirSync(commandsPath).filter((f) => f.endsWith(".js"))) {
-    const command = require(path.join(commandsPath, file));
-    client.commands.set(command.name, command);
-    for (const alias of command.aliases ?? []) {
-      client.commands.set(alias, command);
+// Carrega eventos
+const eventsPath = path.join(__dirname, "events");
+for (const file of fs.readdirSync(eventsPath).filter((f) => f.endsWith(".js"))) {
+  const exported = require(path.join(eventsPath, file));
+  // Um arquivo pode exportar um evento ou uma lista de eventos (ex: events/logs.js)
+  for (const event of Array.isArray(exported) ? exported : [exported]) {
+    if (event.once) {
+      client.once(event.name, (...args) => event.execute(...args));
+    } else {
+      client.on(event.name, (...args) => event.execute(...args));
     }
   }
-
-  // Carrega eventos
-  const eventsPath = path.join(__dirname, "events");
-  for (const file of fs.readdirSync(eventsPath).filter((f) => f.endsWith(".js"))) {
-    const exported = require(path.join(eventsPath, file));
-    // Um arquivo pode exportar um evento ou uma lista de eventos (ex: events/logs.js)
-    for (const event of Array.isArray(exported) ? exported : [exported]) {
-      if (event.once) {
-        client.once(event.name, (...args) => event.execute(...args));
-      } else {
-        client.on(event.name, (...args) => event.execute(...args));
-      }
-    }
-  }
-
 }
 
 startKeepAliveServer(client);
@@ -91,18 +86,6 @@ process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 
 (async () => {
-  // Emojis dos botões: cria/reaproveita os "emojis do aplicativo" ANTES de carregar os comandos
-  // (eles leem os IDs ao carregar). Falhou? Segue com emojis Unicode. Desligar: SKIP_EMOJI_SYNC=1.
-  if (process.env.SKIP_EMOJI_SYNC !== "1") {
-    try {
-      const r = await syncEmojis(process.env.TOKEN, { log: console.warn });
-      console.log(`[EMOJIS] ${r.reused} existentes, ${r.created} criados, ${r.failed} falhas (de ${r.total}).`);
-    } catch (err) {
-      console.warn(`[EMOJIS] Sync ignorado (usando emojis Unicode): ${err.message}`);
-    }
-  }
-  loadModules();
-
   // O login no Discord roda em paralelo com a conexão do MongoDB para o bot ficar online mais rápido.
   // Consultas feitas antes do banco conectar ficam na fila do mongoose (até 10s) e rodam em seguida.
   const database = connectDatabase(); // se falhar, ele mesmo encerra o processo

@@ -1,7 +1,6 @@
 const { MessageFlags } = require("discord.js");
 const { buildTagPanel } = require("../ui/tag");
-const { TAG_ROLES } = require("../utils/tagRoles");
-const { ALL_STAFF_ROLE_IDS, isStaffMember } = require("../utils/staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("../utils/staffRoles");
 
 module.exports = {
   name: "tag",
@@ -12,7 +11,7 @@ module.exports = {
 
   async execute(message) {
     // Apenas os cargos da equipe podem usar o comando
-    if (!isStaffMember(message.member)) {
+    if (!message.member?.roles.cache.hasAny(...ALL_STAFF_ROLE_IDS)) {
       const warning = await message.channel
         .send("Você não tem permissão para usar esse comando.")
         .catch(() => null);
@@ -25,14 +24,6 @@ module.exports = {
     }
 
     message.delete().catch(() => {});
-
-    if (TAG_ROLES.length === 0) {
-      const warning = await message.channel
-        .send("Nenhum cargo de tag configurado. Preencha \"tagRoles\" no config.json (veja config.example.json) e reinicie o bot.")
-        .catch(() => null);
-      setTimeout(() => warning?.delete().catch(() => {}), 10000);
-      return;
-    }
 
     await message.channel.send({
       components: buildTagPanel(),

@@ -1,9 +1,9 @@
 const { MessageFlags } = require("discord.js");
-const { ALL_STAFF_ROLE_IDS, isStaffMember } = require("../utils/staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("../utils/staffRoles");
 const { collectMetrics } = require("../utils/metrics");
 const { buildMetricsPanel, buildNotice } = require("../ui/metricas");
 
-const isStaff = (interaction) => Boolean(isStaffMember(interaction.member));
+const isStaff = (interaction) => Boolean(interaction.member?.roles?.cache?.hasAny(...ALL_STAFF_ROLE_IDS));
 
 const deny = (interaction) =>
   interaction.reply({

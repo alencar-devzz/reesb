@@ -1,5 +1,5 @@
 const { MessageFlags, PermissionFlagsBits } = require("discord.js");
-const { ALL_STAFF_ROLE_IDS, isStaffMember } = require("../utils/staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("../utils/staffRoles");
 const { getCallHubConfig } = require("../utils/callHubStore");
 const { buildCallPanel, buildNotice } = require("../ui/callPanel");
 const { say } = require("../utils/callHubMessages");
@@ -25,7 +25,7 @@ module.exports = {
 
     const isModerator =
       member.permissions.has(PermissionFlagsBits.Administrator) ||
-      isStaffMember(member) ||
+      member.roles.cache.hasAny(...ALL_STAFF_ROLE_IDS) ||
       (cfg.staffRoles.length > 0 && member.roles.cache.hasAny(...cfg.staffRoles));
 
     if (!isModerator) return warn(message, say(cfg, "cmdNotMod", { usuario: `<@${member.id}>` }));

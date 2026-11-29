@@ -1,4 +1,3 @@
-const EMJ = require("../../config/emojis");
 // Padrões do Bump Reminder (n!menu > Moderação > Bump reminder).
 
 const DISBOARD_ID = "302050872383242240";
@@ -20,13 +19,13 @@ const DEFAULT_COLOR = "#5865F2";
 const MESSAGE_DEFAULTS = {
   reminder: {
     mode: "container",
-    containerText: `## ${EMJ.str('alert')} Hora de dar bump!\nDigite /bump neste Canal e ajude o servidor!`,
+    containerText: "## <:alert:1576686233696862260> Hora de dar bump!\nDigite /bump neste Canal e ajude o servidor!",
     containerColor: "",
     containerThumbnail: "",
     containerImage: "",
     thumbnailServer: false,
-    text: `## ${EMJ.str('alert')} Hora de dar bump!\nDigite /bump neste Canal e ajude o servidor!`,
-    embedTitle: `${EMJ.str('alert')} Hora de dar bump!`,
+    text: "## <:alert:1576686233696862260> Hora de dar bump!\nDigite /bump neste Canal e ajude o servidor!",
+    embedTitle: "<:alert:1576686233696862260> Hora de dar bump!",
     embedUrl: "",
     embedDescription: "Digite /bump neste Canal e ajude o servidor!",
     embedColor: DEFAULT_COLOR,

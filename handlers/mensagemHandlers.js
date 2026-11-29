@@ -1,5 +1,5 @@
 const { MessageFlags, PermissionFlagsBits, ChannelType, AttachmentBuilder } = require("discord.js");
-const { ALL_STAFF_ROLE_IDS, isStaffMember } = require("../utils/staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("../utils/staffRoles");
 const store = require("../utils/msgBuilder/store");
 const { renderDraft, textLength, totalTextLength, parseEmoji } = require("../utils/msgBuilder/render");
 const respond = require("../utils/msgBuilder/response");
@@ -14,7 +14,7 @@ const EPHEMERAL = MessageFlags.Ephemeral;
 
 // Só a equipe (cargos de utils/staffRoles.js) ou quem tem Administrador usa o Criador de mensagens
 const canUse = (member) =>
-  Boolean(member?.permissions.has(PermissionFlagsBits.Administrator) || isStaffMember(member));
+  Boolean(member?.permissions.has(PermissionFlagsBits.Administrator) || member?.roles.cache.hasAny(...ALL_STAFF_ROLE_IDS));
 
 const NAV_VIEWS = new Set(["home", "blocks", "audio", "send"]);
 const PART_VIEWS = new Set(["text", "media", "look", "btns"]);

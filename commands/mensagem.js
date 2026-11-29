@@ -1,6 +1,6 @@
 const { MessageFlags, PermissionFlagsBits } = require("discord.js");
 const { buildMessageHome } = require("../ui/mensagemPanels");
-const { ALL_STAFF_ROLE_IDS, isStaffMember } = require("../utils/staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("../utils/staffRoles");
 
 const V2 = MessageFlags.IsComponentsV2;
 
@@ -13,7 +13,7 @@ module.exports = {
     const { guild, member, channel } = message;
 
     const allowed =
-      member.permissions.has(PermissionFlagsBits.Administrator) || isStaffMember(member);
+      member.permissions.has(PermissionFlagsBits.Administrator) || member.roles.cache.hasAny(...ALL_STAFF_ROLE_IDS);
     if (!allowed) {
       const sent = await channel
         .send({ content: `${message.author}, você não tem permissão para usar este comando.`, allowedMentions: { parse: [] } })

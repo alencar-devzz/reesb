@@ -9,23 +9,14 @@ const { initAll: initEventoMoedas } = require("../utils/eventoMoedas/engine");
 const { getSpotifyConfig } = require("../utils/spotify/store");
 const { prefetchCardImages } = require("../utils/spotify/card");
 
-// Servidor onde os slash commands são registrados: GUILD_ID (.env) ou "guildId" do config.json.
-// Sem nenhum dos dois, usa o servidor em que o bot está, se ele estiver em apenas um.
-const configured = require("../config/index").guildId;
+// Servidor onde os slash commands são registrados (pode trocar pela variável GUILD_ID).
+const GUILD_ID = process.env.GUILD_ID || "1542321888175456357";
 
 module.exports = {
   name: "clientReady",
   once: true,
   async execute(client) {
     console.log(`[BOT] Online como ${client.user.tag}`);
-
-    let GUILD_ID = configured;
-    if (!GUILD_ID && client.guilds.cache.size === 1) GUILD_ID = client.guilds.cache.first().id;
-    if (!GUILD_ID) {
-      console.error(
-        `[SLASH] Defina GUILD_ID no .env (o bot está em ${client.guilds.cache.size} servidores). Slash commands NÃO foram registrados.`
-      );
-    }
 
     // n!botcall: volta para a call salva no MongoDB e passa a mantê-la.
     // Sem isso o bot saía da call a cada reinício e nunca voltava.
@@ -68,7 +59,6 @@ module.exports = {
     // Para forçar o registro (ex.: apagou um comando à mão no Discord), defina FORCE_SLASH=1 na Render.
     // Os aliases apontam para o mesmo comando, então o Set remove as repetições.
     try {
-      if (!GUILD_ID) throw new Error("GUILD_ID não definido");
       const slashCommands = [...new Set(client.commands.values())]
         .filter((command) => command.data)
         .map((command) => command.data.toJSON());

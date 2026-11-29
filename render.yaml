@@ -15,7 +15,3 @@ services:
         sync: false
       - key: MONGO_URI_LOGS
         sync: false
-      - key: GUILD_ID
-        sync: false
-      - key: BIO_ENCRYPT_KEY
-        sync: false

@@ -1,12 +1,12 @@
 const { MessageFlags } = require("discord.js");
 const { buildBoosterPanel } = require("../ui/booster");
-const { ALL_STAFF_ROLE_IDS, isStaffMember } = require("../utils/staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("../utils/staffRoles");
 
 module.exports = {
   name: "booster",
   async execute(message) {
     // Apenas os cargos da equipe podem usar o comando
-    if (!isStaffMember(message.member)) {
+    if (!message.member.roles.cache.hasAny(...ALL_STAFF_ROLE_IDS)) {
       const warning = await message.channel
         .send("Você não tem permissão para usar esse comando.")
         .catch(() => null);

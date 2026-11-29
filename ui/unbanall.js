@@ -1,4 +1,3 @@
-const EMJ = require("../config/emojis");
 const {
   ContainerBuilder,
   TextDisplayBuilder,
@@ -11,9 +10,9 @@ const {
   StringSelectMenuBuilder,
 } = require("discord.js");
 
-const HAMMER = `${EMJ.str('hammer')}`;
-const MEMBER = `${EMJ.str('member')}`;
-const HASHTAG = `${EMJ.str('hashtag')}`;
+const HAMMER = "<:hammer:1576686047008526498>";
+const MEMBER = "<:member:1576685957745352939>";
+const HASHTAG = "<:hashtag:1576686055740932290>";
 
 const PER_PAGE = 25; // limite de opções de um menu
 const BAR_WIDTH = 20;
@@ -26,8 +25,8 @@ const clip = (value, max) => String(value ?? "").slice(0, max);
 const unix = (ms = Date.now()) => Math.floor(ms / 1000);
 
 // Mesmos emojis dos botões de voltar e avançar do /menu
-const EMOJI_PREV = EMJ.obj("left2");
-const EMOJI_NEXT = EMJ.obj("right2");
+const EMOJI_PREV = { name: "left2", id: "1576686022643814480" };
+const EMOJI_NEXT = { name: "right2", id: "1576686028587012217" };
 
 function btn(id, label, style = ButtonStyle.Secondary, disabled = false) {
   return new ButtonBuilder().setCustomId(id).setLabel(label).setStyle(style).setDisabled(disabled);

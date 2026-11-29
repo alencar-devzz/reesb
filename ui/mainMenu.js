@@ -1,4 +1,3 @@
-const EMJ = require("../config/emojis");
 const {
   ContainerBuilder,
   TextDisplayBuilder,
@@ -11,8 +10,8 @@ const {
 } = require("discord.js");
 const { crumbLine } = require("./breadcrumb");
 
-const MENU_EMOJI = `${EMJ.str('menu')}`;
-const SEARCH_EMOJI = EMJ.obj("search");
+const MENU_EMOJI = "<:menu:1576686151576588458>";
+const SEARCH_EMOJI = { name: "search", id: "1576686122501808438" };
 
 const text = (content) => new TextDisplayBuilder().setContent(String(content).slice(0, 3500));
 const code = (value) => "`" + String(value ?? "—").replaceAll("`", "'") + "`";

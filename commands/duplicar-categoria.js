@@ -1,5 +1,5 @@
 const { MessageFlags, SlashCommandBuilder, InteractionContextType } = require("discord.js");
-const { ALL_STAFF_ROLE_IDS, isStaffMember } = require("../utils/staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("../utils/staffRoles");
 const { createSession } = require("../utils/catClone/session");
 const { buildHome, buildNotice } = require("../ui/dupCategoria");
 
@@ -16,7 +16,7 @@ module.exports = {
     .setContexts(InteractionContextType.Guild),
 
   async executeSlash(interaction) {
-    if (!isStaffMember(interaction.member)) {
+    if (!interaction.member?.roles?.cache?.hasAny(...ALL_STAFF_ROLE_IDS)) {
       return interaction.reply({
         components: buildNotice("Você não tem permissão para usar este comando."),
         flags: MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral,

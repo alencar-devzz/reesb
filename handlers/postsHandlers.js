@@ -5,7 +5,7 @@ const {
   TextInputStyle,
 } = require("discord.js");
 const Post = require("../database/models/Post");
-const { ALL_STAFF_ROLE_IDS, isStaffMember } = require("../utils/staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("../utils/staffRoles");
 const {
   KEYS,
   STYLES,
@@ -35,7 +35,7 @@ async function guard(interaction) {
   const member = interaction.member;
   const allowed =
     member?.permissions?.has(PermissionFlagsBits.Administrator) ||
-    isStaffMember(member);
+    member?.roles?.cache?.hasAny(...ALL_STAFF_ROLE_IDS);
   if (allowed) return true;
 
   await interaction.reply({

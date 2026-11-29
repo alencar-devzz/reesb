@@ -1,6 +1,6 @@
 const { MessageFlags, ChannelType, PermissionFlagsBits } = require("discord.js");
 const CallPanelState = require("../database/models/CallPanelState");
-const { ALL_STAFF_ROLE_IDS, isStaffMember } = require("./staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("./staffRoles");
 const { getCallHubConfig } = require("./callHubStore");
 const { say } = require("./callHubMessages");
 const {
@@ -152,7 +152,7 @@ const lastUse = new Map(); // guildId:userId -> timestamp
 // Moderação (Administrador, cargos da equipe e cargos de moderação das calls) não espera
 const isModerator = (cfg, member) =>
   member.permissions.has(PermissionFlagsBits.Administrator) ||
-  isStaffMember(member) ||
+  member.roles.cache.hasAny(...ALL_STAFF_ROLE_IDS) ||
   (cfg.staffRoles.length > 0 && member.roles.cache.hasAny(...cfg.staffRoles));
 
 // Segundos que ainda faltam esperar (0 = pode usar). Se pode usar, já começa a contar o próximo intervalo.

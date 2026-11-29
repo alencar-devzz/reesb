@@ -1,4 +1,3 @@
-const EMJ = require("../config/emojis");
 const {
   ContainerBuilder,
   TextDisplayBuilder,
@@ -251,7 +250,7 @@ function buildMetricsPanel(data, viewKey = "saude") {
     new ButtonBuilder()
       .setCustomId(`met:refresh:${view.key}`)
       .setStyle(ButtonStyle.Secondary)
-      .setEmoji(EMJ.obj("update"))
+      .setEmoji({ name: "update", id: "1576686041258000476", animated: true })
   );
 
   return [head, body, buttons];

@@ -1,4 +1,3 @@
-const EMJ = require("../config/emojis");
 const {
   ContainerBuilder,
   TextDisplayBuilder,
@@ -16,10 +15,10 @@ const { buildSearchButton } = require("./mainMenu");
 const PAGE_SIZE = 4;
 
 const EMOJI = {
-  home: EMJ.obj("home"),
-  prev: EMJ.obj("left2"),
-  next: EMJ.obj("right2"),
-  open: EMJ.obj("settings"),
+  home: { name: "home", id: "1576686016629051475" },
+  prev: { name: "left2", id: "1576686022643814480" },
+  next: { name: "right2", id: "1576686028587012217" },
+  open: { name: "settings", id: "1576686034345787493" },
 };
 
 const text = (content) => new TextDisplayBuilder().setContent(String(content).slice(0, 3500));

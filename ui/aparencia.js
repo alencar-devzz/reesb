@@ -1,4 +1,3 @@
-const EMJ = require("../config/emojis");
 const {
   ContainerBuilder,
   TextDisplayBuilder,
@@ -65,7 +64,7 @@ function tabHeader(title, tabName) {
 
 function buildAparenciaPanel({ prefix, name, statusText, avatarURL, hasAvatar, hasBanner }) {
   const header = new ContainerBuilder().addTextDisplayComponents(
-    text(`## ${EMJ.str('pencil2')} Aparência do bot`),
+    text("## <:pencil2:1576686067791298772> Aparência do bot"),
     text("-# Personalize a identidade do bot: avatar, banner, prefixo, nome e status.")
   );
 
@@ -233,8 +232,8 @@ function buildNomePanel({ name, avatarURL }) {
 //   título 2 + 5 módulos travados x 5 + módulo ativo 10 + Voltar 3 = 40 (39 depois que o /menu move o Voltar).
 // Módulo novo ou botão novo estoura o limite: confira com o teste antes de mexer.
 
-const ON_EMOJI = `${EMJ.str('on')}`;
-const OFF_EMOJI = `${EMJ.str('off')}`;
+const ON_EMOJI = "<:on3:1576686157457264662>";
+const OFF_EMOJI = "<:off3:1576686163555524619>";
 
 function buildStatusModule({ kind, cfg, active, waiting }) {
   const info = ACTIVITY_TYPES[kind];

@@ -1,4 +1,3 @@
-const EMJ = require("../config/emojis");
 const {
   ContainerBuilder,
   TextDisplayBuilder,
@@ -112,7 +111,7 @@ function addFooter(container, ctx) {
 }
 
 function roleEntryText(role) {
-  return [`<@&${role.id}>`, `${EMJ.str('member')} ${role.members.size} membro(s)`, `${EMJ.str('note')} **Permissões:** ${formatPermissions(role)}`].join("\n");
+  return [`<@&${role.id}>`, `<:member:1576685957745352939> ${role.members.size} membro(s)`, `<:note:1576685963382489248> **Permissões:** ${formatPermissions(role)}`].join("\n");
 }
 
 // Botão Remover/Adicionar. "enabledByState" = false quando a ação não faz sentido (já tem / não tem o cargo)
@@ -240,7 +239,7 @@ function buildHoldersView(ctx) {
     container.addTextDisplayComponents(text("Esse cargo não existe mais."));
     container.addSeparatorComponents(new SeparatorBuilder());
   } else {
-    container.addTextDisplayComponents(text(`**Cargo:** <@&${role.id}> · ${EMJ.str('member')} ${holders.length} membro(s)`));
+    container.addTextDisplayComponents(text(`**Cargo:** <@&${role.id}> · <:member:1576685957745352939> ${holders.length} membro(s)`));
     container.addSeparatorComponents(new SeparatorBuilder());
     if (!slice.length) {
       container.addTextDisplayComponents(text("Ninguém possui este cargo."));

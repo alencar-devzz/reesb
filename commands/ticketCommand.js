@@ -1,4 +1,4 @@
-const { isStaffMember } = require("../utils/staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("../utils/staffRoles");
 const { listPanels } = require("../utils/ticketPanelStore");
 const { sendTicketPanel } = require("../utils/ticketPanels");
 
@@ -25,7 +25,9 @@ module.exports = {
     if (!message.guild || !message.member) return;
 
     // Apenas os cargos da equipe podem usar o comando
-    if (!isStaffMember(message.member)) {
+    const staffIds = Array.isArray(ALL_STAFF_ROLE_IDS) ? ALL_STAFF_ROLE_IDS : [];
+    const isStaff = staffIds.some((id) => message.member.roles.cache.has(id));
+    if (!isStaff) {
       return reply(message, "Você não tem permissão para usar esse comando.");
     }
 

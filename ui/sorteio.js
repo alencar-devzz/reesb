@@ -1,4 +1,3 @@
-const EMJ = require("../config/emojis");
 const {
   ContainerBuilder,
   SectionBuilder,
@@ -22,23 +21,23 @@ const { COLORS, colorLabel } = require("../utils/msgBuilder/store");
 // Embeds sem cor de destaque; linhas de ação únicas usam Section (texto + botão "accessory" à direita).
 
 const EMOJI = {
-  pencil: `${EMJ.str('pencil')}`,
-  send: `${EMJ.str('send')}`,
-  back: `${EMJ.str('return')}`,
-  home: `${EMJ.str('home')}`,
-  hashtag: `${EMJ.str('hashtag')}`,
-  clock: `${EMJ.str('clock')}`,
-  settings: `${EMJ.str('settings')}`,
-  member: `${EMJ.str('member')}`,
-  more: `${EMJ.str('more')}`,
-  reload: `${EMJ.str('update')}`,
-  reload2: `${EMJ.str('reload2')}`,
-  lupa: `${EMJ.str('search')}`,
-  on: `${EMJ.str('on')}`,
-  off: `${EMJ.str('off')}`,
-  interaction: `${EMJ.str('interaction')}`,
-  pencil2: `${EMJ.str('pencil2')}`,
-  trash: `${EMJ.str('trash')}`,
+  pencil: "<:pencil:1576686085503717388>",
+  send: "<:send:1576686091761885218>",
+  back: "<:return:1576686097830781123>",
+  home: "<:home:1576686016629051475>",
+  hashtag: "<:hashtag:1576686055740932290>",
+  clock: "<:clock:1576686104747442348>",
+  settings: "<:settings:1576686034345787493>",
+  member: "<:member:1576685957745352939>",
+  more: "<:more:1576686110333992990>",
+  reload: "<a:reload:1576686041258000476>",
+  reload2: "<:reload2:1576686116386381984>",
+  lupa: "<:lupa:1576686122501808438>",
+  on: "<:onn:1576686128617234672>",
+  off: "<:offf:1576686134321221703>",
+  interaction: "<:interaction:1576686140130459881>",
+  pencil2: "<:pencil2:1576686067791298772>",
+  trash: "<:trash:1576686145683718164>",
 };
 
 const text = (content) => new TextDisplayBuilder().setContent(String(content).slice(0, 3800));

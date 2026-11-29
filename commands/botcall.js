@@ -1,14 +1,14 @@
 const { MessageFlags } = require("discord.js");
 const { buildBotcallPanel } = require("../ui/botcall");
 const { getCallView, registerPanel } = require("../utils/callKeeper");
-const { ALL_STAFF_ROLE_IDS, isStaffMember } = require("../utils/staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("../utils/staffRoles");
 
 // n!botcall: envia o painel do sistema de call do bot (só a equipe).
 // A mensagem do comando já é apagada pelo events/messageCreate.js.
 module.exports = {
   name: "botcall",
   async execute(message) {
-    if (!isStaffMember(message.member)) {
+    if (!message.member.roles.cache.hasAny(...ALL_STAFF_ROLE_IDS)) {
       const warning = await message.channel
         .send("Você não tem permissão para usar este comando.")
         .catch(() => null);

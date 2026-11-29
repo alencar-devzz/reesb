@@ -1,4 +1,3 @@
-const EMJ = require("../../config/emojis");
 const {
   SectionBuilder,
   ButtonBuilder,
@@ -29,14 +28,14 @@ const { text, clip, divider, btn, row, tag, box } = ui;
 
 // Únicos emojis do editor: setas de Anterior e Próxima
 const ARROW = {
-  prev: EMJ.obj("left2"),
-  next: EMJ.obj("right2"),
+  prev: { name: "left2", id: "1576686022643814480" },
+  next: { name: "right2", id: "1576686028587012217" },
 };
 
 // Ícones do toggle geral (mesmos on3/off3 dos outros sistemas do /menu)
 const TOGGLE_EMOJI = {
-  on: EMJ.obj("on"),
-  off: EMJ.obj("off"),
+  on: { name: "on3", id: "1576686157457264662" },
+  off: { name: "off3", id: "1576686163555524619" },
 };
 
 const num = (n) => Number(n).toLocaleString("pt-BR");

@@ -1,4 +1,3 @@
-const EMJ = require("../config/emojis");
 const {
   ContainerBuilder,
   TextDisplayBuilder,
@@ -303,10 +302,10 @@ function buildSpotifyShape(cfg) {
 // ---------- Posição ----------
 
 // Emojis dos botões de posição (cima, baixo, direita e esquerda)
-const UP_EMOJI = EMJ.obj("up");
-const DOWN_EMOJI = EMJ.obj("down");
-const RIGHT_EMOJI = EMJ.obj("right");
-const LEFT_EMOJI = EMJ.obj("left");
+const UP_EMOJI = { id: "1576685975084732557", name: "up" };
+const DOWN_EMOJI = { id: "1576685981011148913", name: "down" };
+const RIGHT_EMOJI = { id: "1576685987755589642", name: "right" };
+const LEFT_EMOJI = { id: "1576685993761833080", name: "left" };
 
 function buildSpotifyPosition(cfg) {
   const offset = cfg.infoOffset ?? 0;
@@ -629,7 +628,7 @@ const MODALS = {
     page: "texts",
     fields: [
       { id: "pillText", type: "text", max: 20, label: "Texto da pílula", description: "Vazio = \"Spotify\". Use - para esconder o texto.", placeholder: "Spotify" },
-      { id: "pillIcon", type: "icon", max: 300, label: "Ícone da pílula", description: "ID ou <:emoji:id> do Discord, ou link https. - = sem ícone.", placeholder: "123456789012345678" },
+      { id: "pillIcon", type: "icon", max: 300, label: "Ícone da pílula", description: "ID ou <:emoji:id> do Discord, ou link https. - = sem ícone.", placeholder: "1576686239384346847" },
       { id: "footerText", type: "text", max: 30, label: "Texto da faixa inferior", description: "Vazio = \"Ouvindo agora:\". Use - para esconder.", placeholder: "Ouvindo agora:" },
     ],
   },

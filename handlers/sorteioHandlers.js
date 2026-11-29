@@ -1,5 +1,5 @@
 const { MessageFlags } = require("discord.js");
-const { ALL_STAFF_ROLE_IDS, isStaffMember } = require("../utils/staffRoles");
+const { ALL_STAFF_ROLE_IDS } = require("../utils/staffRoles");
 const store = require("../utils/sorteio/store");
 const engine = require("../utils/sorteio/engine");
 const D = require("../utils/sorteio/defaults");
@@ -29,7 +29,7 @@ function parseSpan(raw) {
   return total;
 }
 
-const isStaff = (interaction) => Boolean(isStaffMember(interaction.member));
+const isStaff = (interaction) => Boolean(interaction.member?.roles?.cache?.hasAny(...ALL_STAFF_ROLE_IDS));
 
 // Lembra, pelo id da mensagem efêmera, que essa central de sorteios foi aberta pelo n!menu
 // (Comunidade e interação > Sorteios), para o botão "Voltar ao menu" continuar aparecendo
