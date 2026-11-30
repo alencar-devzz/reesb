@@ -367,4 +367,5 @@ async def on_ready():
         print(f"[ERRO] Falha ao sincronizar slash commands: {e}")
 
 
-bot.run("MTU3NjQzMTAxMDA0MjYwOTcyNA.Gcrjx2.9Zn9ZbUM6fWvRMGQfyANkENpHdxliNJqUN84rc")
+import os
+bot.run(os.environ.get("DISCORD_TOKEN")) 
