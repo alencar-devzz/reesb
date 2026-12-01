@@ -1,0 +1,18 @@
+{
+  "name": "botmckevin-antiraid-teste",
+  "version": "1.0.0",
+  "description": "Versão de teste do Mc kevin só com o sistema Anti-Raid completo (todos os módulos e painéis)",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "discord.js": "^14.23.0",
+    "dotenv": "^16.4.5",
+    "mongoose": "^8.9.5"
+  }
+}
