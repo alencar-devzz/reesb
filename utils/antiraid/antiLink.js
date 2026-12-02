@@ -4,6 +4,7 @@ const { sendModuleAlert } = require("./alert");
 const { AL_TYPES, AL_PUNISH } = require("./defaults");
 const { extractLinks, matchesAny, isResolvableInvite, findWrapped } = require("./linkTools");
 const { suppressMessage } = require("../logs/suppress");
+const { debug } = require("./debug");
 const { userBlock, channelBlock, codeBlock, code } = require("../logs/format");
 
 // Anti-link: apaga mensagens com links proibidos conforme o painel.
@@ -66,13 +67,17 @@ async function judge(link, a, guild) {
 // ---------- Exceções ----------
 function isExempt(message, member, a) {
   const { guild, channel } = message;
-  if (member.id === guild.ownerId || a.exemptUsers.includes(member.id)) return true;
+  const authorId = message.author.id;
+  if (authorId === guild.ownerId || a.exemptUsers.includes(authorId)) return true;
 
   // canal, categoria do canal e, em threads, o canal pai e a categoria dele
   const places = [channel.id, channel.parentId, channel.parent?.parentId].filter(Boolean);
   if (places.some((id) => a.exemptChannels.includes(id))) return true;
 
+  if (!member) return false; // webhook: só as exceções de usuário/canal acima valem
   if (a.exemptRoles.length && member.roles.cache.hasAny(...a.exemptRoles)) return true;
+  // Bots não ganham isenção por permissão (bot de raid costuma ter Administrador); use "usuários isentos" para liberar um bot.
+  if (member.user?.bot) return false;
   if (a.ignoreStaff && member.permissions.has(PermissionFlagsBits.ManageMessages)) return true;
   return false;
 }
@@ -158,25 +163,36 @@ function addStrike(message, a) {
   return { count: list.length, reached: false };
 }
 
+// Webhook não tem membro para punir: corta a fonte apagando o webhook
+async function killWebhook(message) {
+  const hook = await message.fetchWebhook().catch(() => null);
+  if (!hook) return "não consegui achar o webhook (falta Gerenciar webhooks?)";
+  const ok = await hook.delete("Anti-Raid: links proibidos").then(() => true).catch(() => false);
+  return ok ? "webhook apagado" : "não consegui apagar o webhook (falta Gerenciar webhooks?)";
+}
+
 const inline = (text, max = 90) => `\`${String(text).replace(/`/g, "'").slice(0, max)}\``;
 
 // ---------- Entrada principal ----------
 async function onMessage(message) {
-  if (!message.guild || !message.author || message.system || message.webhookId) return;
+  if (!message.guild || !message.author || message.system) return;
   if (message.author.id === message.client.user.id) return; // nunca se autopune
   if (!message.content) return;
 
   const cfg = await getAntiRaidConfig(message.guild.id);
   const a = cfg.antiLink;
-  if (!a.enabled) return;
+  if (!a.enabled) return debug("link", "ignorado: Anti-link está DESLIGADO no painel");
 
   const links = extractLinks(message.content, { bare: a.bareDomains });
   const angles = a.wrappers?.length ? findWrapped(message.content, a.wrappers) : [];
-  if (!links.length && !angles.length) return;
+  if (!links.length && !angles.length) return debug("link", "ignorado: nenhum link encontrado na mensagem");
 
-  const member = message.member ?? (await message.guild.members.fetch(message.author.id).catch(() => null));
-  if (!member) return;
-  if (isExempt(message, member, a)) return;
+  // webhook não é membro: segue sem member (não dá para punir, mas a mensagem é apagada)
+  const member = message.webhookId
+    ? null
+    : (message.member ?? (await message.guild.members.fetch(message.author.id).catch(() => null)));
+  if (!member && !message.webhookId) return;
+  if (isExempt(message, member, a)) return debug("link", `ignorado: ${message.author.tag} está isento`);
 
   const blocked = [];
   for (const link of links.slice(0, 15)) {
@@ -186,7 +202,7 @@ async function onMessage(message) {
   for (const raw of angles.slice(0, 5)) {
     blocked.push({ link: { raw, type: "wrapped" }, why: "texto entre símbolos" });
   }
-  if (!blocked.length) return;
+  if (!blocked.length) return debug("link", "ignorado: links liberados pelo modo/lista do painel");
 
   const types = [...new Set(blocked.map((b) => b.link.type))];
 
@@ -221,7 +237,7 @@ async function onMessage(message) {
   if (deleted && a.punishment !== "none") {
     const strike = addStrike(message, a);
     count = strike.count;
-    if (strike.reached) punishment = await punish(member, a);
+    if (strike.reached) punishment = member ? await punish(member, a) : await killWebhook(message);
   }
 
   // 4) registra

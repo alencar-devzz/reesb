@@ -2,6 +2,7 @@ const { PermissionFlagsBits, MessageFlags, ContainerBuilder, TextDisplayBuilder 
 const { getAntiRaidConfig } = require("./store");
 const { sendModuleAlert, code } = require("./alert");
 const { suppressMessage } = require("../logs/suppress");
+const { debug } = require("./debug");
 
 // Anti-spam: conta mensagens por pessoa numa janela curta. O volume sozinho só pune
 // se o painel permitir; por padrão exige também um sinal real de spam.
@@ -30,12 +31,26 @@ function detectSignals(entries, s) {
 
 function isExempt(message, s) {
   const { member, guild, channel } = message;
-  if (member.id === guild.ownerId || s.exemptUsers.includes(member.id)) return true;
+  const authorId = message.author.id;
+  if (authorId === guild.ownerId || s.exemptUsers.includes(authorId)) return true;
   if (s.exemptChannels.includes(channel.id) || (channel.parentId && s.exemptChannels.includes(channel.parentId))) return true;
+  if (!member) return false; // webhook: não tem cargos nem permissões, só as exceções acima valem
   if (s.exemptRoles.length && member.roles.cache.hasAny(...s.exemptRoles)) return true;
+  // Bots NÃO ganham isenção por permissão: um bot de raid costuma ter Administrador / Gerenciar mensagens.
+  // Para liberar um bot de verdade, coloque-o em "usuários isentos" (ou use um cargo isento).
+  if (member.user?.bot) return false;
   if (member.permissions.has(PermissionFlagsBits.Administrator)) return true;
   if (s.ignoreStaff && member.permissions.has(PermissionFlagsBits.ManageMessages)) return true;
   return false;
+}
+
+// Spam por webhook (comum em bots de raid): apaga o webhook para cortar a fonte
+async function killWebhook(message) {
+  if (!message.webhookId) return "webhook";
+  const hook = await message.fetchWebhook().catch(() => null);
+  if (!hook) return "não consegui achar o webhook (falta Gerenciar webhooks?)";
+  const ok = await hook.delete("Anti-Raid: spam por webhook").then(() => true).catch(() => false);
+  return ok ? "webhook apagado" : "não consegui apagar o webhook (falta Gerenciar webhooks?)";
 }
 
 async function deleteFlagged(message, entries) {
@@ -51,12 +66,14 @@ async function deleteFlagged(message, entries) {
 }
 
 async function onMessage(message) {
-  if (!message.guild || message.system || !message.member) return;
+  if (!message.guild || message.system) return;
+  if (!message.member && !message.webhookId) return;
   if (message.author.id === message.client.user.id) return; // nunca se autopune
 
   const cfg = await getAntiRaidConfig(message.guild.id);
   const s = cfg.spam;
-  if (!s.enabled || isExempt(message, s)) return;
+  if (!s.enabled) return debug("spam", "ignorado: Anti-spam está DESLIGADO no painel");
+  if (isExempt(message, s)) return debug("spam", `ignorado: ${message.author.tag} está isento`);
 
   const key = `${message.guild.id}:${message.author.id}`;
   const now = Date.now();
@@ -77,7 +94,7 @@ async function onMessage(message) {
   if (state.entries.length < s.limit) return;
 
   const found = detectSignals(state.entries, s);
-  if (s.requireSignal && !found.length) return;
+  if (s.requireSignal && !found.length) return debug("spam", `volume batido (${state.entries.length}) mas sem sinal de spam; requireSignal está ligado`);
 
   const flagged = state.entries;
   state.entries = [];
@@ -110,10 +127,15 @@ async function onMessage(message) {
   }
 
   state.warns = 0;
-  const ok = await message.member
-    .timeout(s.timeoutMin * 60_000, "Anti-Raid: spam")
-    .then(() => true)
-    .catch(() => false);
+  let webhookResult = null;
+  let ok = false;
+  if (message.webhookId) webhookResult = await killWebhook(message);
+  else {
+    ok = await message.member
+      .timeout(s.timeoutMin * 60_000, "Anti-Raid: spam")
+      .then(() => true)
+      .catch(() => false);
+  }
 
   await sendModuleAlert(message.guild, cfg, s.alertChannelId, {
     system: "Anti-spam",
@@ -123,7 +145,10 @@ async function onMessage(message) {
     fields: [
       ["Volume", code(`${flagged.length} mensagens em ${s.windowSec}s`)],
       ["Sinais", found.length ? found.join(", ") : "só volume"],
-      ["Resultado", ok ? `timeout de ${s.timeoutMin} min aplicado` : "não consegui aplicar o timeout (cargo dele acima do meu?)"],
+      [
+        "Resultado",
+        webhookResult ?? (ok ? `timeout de ${s.timeoutMin} min aplicado` : "não consegui aplicar o timeout (cargo dele acima do meu, ou ele tem Administrador?)"),
+      ],
     ],
     content: message.content,
   });
