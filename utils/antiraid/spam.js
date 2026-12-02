@@ -5,6 +5,10 @@ const { suppressMessage } = require("../logs/suppress");
 const { debug } = require("./debug");
 const { deleteFast } = require("./fastDelete");
 
+// Expulsão automática (mude para false se quiser desligar):
+const KICK_BOTS = true; // bot que for pego spammando é expulso
+const KICK_LINK_SPAMMERS = true; // humano que spammar links/convites é expulso depois de esgotar os avisos do painel (bot é expulso direto)
+
 const HOT_MS = 60_000; // depois de punido, tudo que a pessoa/bot mandar é apagado na hora
 
 // Anti-spam: conta mensagens por pessoa numa janela curta. O volume sozinho só pune
@@ -111,13 +115,16 @@ async function onMessage(message) {
 
   const flagged = state.entries;
   state.entries = [];
-  if (nonHuman) state.hotUntil = now + HOT_MS; // bot/webhook: a partir daqui apaga tudo na hora
+  const linkSpam = flagged.some((e) => e.invite) || flagged.filter((e) => e.link).length >= 3;
+  const willWarn = !nonHuman && state.warns < s.warnings; // humano ainda tem aviso a receber: avisa antes de expulsar
+  const shouldKick = !message.webhookId && ((message.author.bot && KICK_BOTS) || (linkSpam && KICK_LINK_SPAMMERS && !willWarn));
+  if (nonHuman || shouldKick) state.hotUntil = now + HOT_MS; // a partir daqui apaga tudo na hora (e não tenta expulsar duas vezes)
 
   if (s.deleteMessages) await deleteFlagged(message, flagged);
 
   // Ainda dentro dos avisos: só avisa, o aviso some sozinho
-  // Bot e webhook não leem aviso: vão direto para a punição
-  if (!nonHuman && state.warns < s.warnings) {
+  // Bot e webhook vão direto para a punição (não leem aviso). Humano recebe os avisos do painel primeiro.
+  if (willWarn) {
     state.warns++;
     const notice = await message.channel
       .send({
@@ -145,9 +152,17 @@ async function onMessage(message) {
   state.hotUntil = Date.now() + HOT_MS;
   let webhookResult = null;
   let ok = false;
+  let kicked = false;
   if (message.webhookId) webhookResult = await killWebhook(message);
   else {
-    ok = await message.member
+    if (shouldKick) {
+      kicked = await message.member
+        .kick(message.author.bot ? "Anti-Raid: bot spammando" : "Anti-Raid: spam de links")
+        .then(() => true)
+        .catch(() => false);
+    }
+    // se não deu para expulsar (ou não era caso de expulsar), cai para o timeout
+    if (!kicked) ok = await message.member
       .timeout(s.timeoutMin * 60_000, "Anti-Raid: spam")
       .then(() => true)
       .catch(() => false);
@@ -163,7 +178,8 @@ async function onMessage(message) {
       ["Sinais", found.length ? found.join(", ") : "só volume"],
       [
         "Resultado",
-        webhookResult ?? (ok ? `timeout de ${s.timeoutMin} min aplicado` : "não consegui aplicar o timeout (cargo dele acima do meu, ou ele tem Administrador?)"),
+        webhookResult ??
+          (kicked ? "membro expulso" : ok ? `timeout de ${s.timeoutMin} min aplicado` : "não consegui expulsar nem silenciar (cargo dele acima do meu, ou ele tem Administrador?)"),
       ],
     ],
     content: message.content,

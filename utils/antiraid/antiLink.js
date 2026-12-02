@@ -93,6 +93,7 @@ const noticeCooldown = new Map(); // "guild:user" -> timestamp
 const permWarned = new Map(); // guildId -> timestamp
 const NOTICE_GAP = 4_000;
 const LOG_GAP = 8_000; // no máximo 1 log por pessoa a cada 8s (num raid, 1 log por mensagem trava tudo)
+const kicking = new Map(); // botId -> quando tentou expulsar (evita expulsar várias vezes durante o raid)
 const logGap = new Map(); // "guild:user" -> { at, skipped }
 const PERM_GAP = 10 * 60_000;
 
@@ -243,7 +244,13 @@ async function onMessage(message) {
   // 3) conta a infração e pune se passou do limite
   let punishment = null;
   let count = 0;
-  if (deleted && a.punishment !== "none") {
+  if (member?.user?.bot && !kicking.has(member.id)) {
+    // Bot mandando link proibido: expulsa na hora, sem esperar o limite de infrações
+    kicking.set(member.id, Date.now());
+    punishment = member.kickable
+      ? await member.kick("Anti-Raid: bot mandando links proibidos").then(() => "bot expulso", () => "o Discord recusou a expulsão")
+      : "não consegui expulsar o bot (cargo dele acima do meu?)";
+  } else if (deleted && a.punishment !== "none") {
     const strike = addStrike(message, a);
     count = strike.count;
     if (strike.reached) punishment = member ? await punish(member, a) : await killWebhook(message);
@@ -281,6 +288,7 @@ async function onMessage(message) {
 const cleaner = setInterval(() => {
   const now = Date.now();
   for (const [key, list] of strikes) if (!list.length || now - list.at(-1) > 3 * 3600_000) strikes.delete(key);
+  for (const [id, at] of kicking) if (now - at > 60_000) kicking.delete(id);
   for (const [key, v] of logGap) if (now - v.at > 60_000) logGap.delete(key);
   for (const [key, at] of noticeCooldown) if (now - at > 60_000) noticeCooldown.delete(key);
   for (const [code, hit] of inviteCache) if (now - hit.at > hit.ttl) inviteCache.delete(code);
