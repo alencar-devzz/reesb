@@ -3,6 +3,9 @@ const { getAntiRaidConfig } = require("./store");
 const { sendModuleAlert, code } = require("./alert");
 const { suppressMessage } = require("../logs/suppress");
 const { debug } = require("./debug");
+const { deleteFast } = require("./fastDelete");
+
+const HOT_MS = 60_000; // depois de punido, tudo que a pessoa/bot mandar é apagado na hora
 
 // Anti-spam: conta mensagens por pessoa numa janela curta. O volume sozinho só pune
 // se o painel permitir; por padrão exige também um sinal real de spam.
@@ -77,7 +80,17 @@ async function onMessage(message) {
 
   const key = `${message.guild.id}:${message.author.id}`;
   const now = Date.now();
-  const state = states.get(key) ?? { entries: [], warns: 0, last: now };
+  const state = states.get(key) ?? { entries: [], warns: 0, last: now, hotUntil: 0 };
+  const nonHuman = !!(message.author.bot || message.webhookId);
+
+  // Já foi pego: não espera juntar de novo o limite, apaga cada mensagem nova imediatamente
+  if (state.hotUntil > now && s.deleteMessages) {
+    state.last = now;
+    suppressMessage(message.id);
+    deleteFast(message).catch(() => {});
+    return;
+  }
+
   state.entries = state.entries.filter((e) => now - e.at < s.windowSec * 1000);
   state.entries.push({
     id: message.id,
@@ -98,11 +111,13 @@ async function onMessage(message) {
 
   const flagged = state.entries;
   state.entries = [];
+  if (nonHuman) state.hotUntil = now + HOT_MS; // bot/webhook: a partir daqui apaga tudo na hora
 
   if (s.deleteMessages) await deleteFlagged(message, flagged);
 
   // Ainda dentro dos avisos: só avisa, o aviso some sozinho
-  if (state.warns < s.warnings) {
+  // Bot e webhook não leem aviso: vão direto para a punição
+  if (!nonHuman && state.warns < s.warnings) {
     state.warns++;
     const notice = await message.channel
       .send({
@@ -127,6 +142,7 @@ async function onMessage(message) {
   }
 
   state.warns = 0;
+  state.hotUntil = Date.now() + HOT_MS;
   let webhookResult = null;
   let ok = false;
   if (message.webhookId) webhookResult = await killWebhook(message);
