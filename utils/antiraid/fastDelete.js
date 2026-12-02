@@ -1,5 +1,7 @@
 // Apagar rápido: junta as mensagens do mesmo canal numa janela curta e apaga de uma vez (bulkDelete = 1 requisição
 // para até 100 mensagens). Apagar uma por uma durante um raid estoura o limite de requisições do Discord e fica lento.
+const { debug } = require("./debug");
+
 const WINDOW_MS = 120;
 const queues = new Map(); // channelId -> { items: [{ message, resolve, reject }], timer }
 
@@ -34,6 +36,11 @@ async function flush(channel) {
 function deleteFast(message) {
   return new Promise((resolve, reject) => {
     const channel = message.channel;
+    const done = resolve;
+    resolve = (v) => {
+      debug("apagar", `mensagem apagada ${Date.now() - message.createdTimestamp}ms depois de enviada`);
+      done(v);
+    };
     let queue = queues.get(channel.id);
     if (!queue) {
       queue = { items: [], timer: null };
